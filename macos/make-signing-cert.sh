@@ -23,7 +23,10 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=$NAME" \
     -addext "basicConstraints=critical,CA:false" \
     -addext "keyUsage=critical,digitalSignature" \
     -addext "extendedKeyUsage=critical,codeSigning" 2>/dev/null
+# OpenSSL 3 and later encrypt .p12 files with algorithms `security import` can't read
+# ("MAC verification failed"), so ask for the older ones it can.
 openssl pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -name "$NAME" \
+    -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
     -out "$TMP/id.p12" -passout "pass:$PASS"
 
 # -T lets codesign use the key without asking each time.
